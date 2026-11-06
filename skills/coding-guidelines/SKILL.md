@@ -41,6 +41,6 @@ description: "Coding and unit testing guidelines for C# and .NET, with review ch
 Read the following files for topic-specific guidelines that apply alongside the rules above:
 
 - `references/checklists.md` — per-file-type review checklists; walk these when reviewing a diff
-- `references/build-pipelines.md` — guidelines for build and deployment scripts
+- `references/build-pipelines.md` — guidelines for build and deployment scripts, including license and risk scanning of dependencies with PackageGuard
 - `references/unit-testing.md` — guidelines for unit and integration tests
 - `references/test-naming.md` — how to name tests, with worked examples
