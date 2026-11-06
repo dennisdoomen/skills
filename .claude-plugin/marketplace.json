@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "dennisdoomen-skills",
+  "description": "Agent skills by Dennis Doomen for C# and .NET development, code reviews and clean git history",
+  "owner": {
+    "name": "Dennis Doomen",
+    "url": "https://github.com/dennisdoomen"
+  },
+  "allowCrossMarketplaceDependenciesOn": ["ponytail", "csharp-guidelines"],
+  "plugins": [
+    {
+      "name": "dennisdoomen-skills",
+      "description": "Coding, unit testing and HTTP API guidelines, a step-by-step code review, and skills for clean commits and pull requests",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}

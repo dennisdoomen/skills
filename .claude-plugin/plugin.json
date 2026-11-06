@@ -1,0 +1,13 @@
+{
+  "name": "dennisdoomen-skills",
+  "displayName": "Dennis Doomen's Skills",
+  "description": "Coding, unit testing and HTTP API guidelines, a step-by-step code review, and skills for clean commits and pull requests",
+  "author": {
+    "name": "Dennis Doomen",
+    "url": "https://github.com/dennisdoomen"
+  },
+  "repository": "https://github.com/dennisdoomen/skills",
+  "license": "MIT",
+  "keywords": ["csharp", "dotnet", "code-review", "unit-testing", "http-api", "git"],
+  "dependencies": ["ponytail@ponytail", "csharp-guidelines@csharp-guidelines"]
+}
