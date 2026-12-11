@@ -93,7 +93,7 @@ blocks as well.
 - **D4.** Are LINQ results materialized before being returned? (AV1250)
 - **D5.** Is a new abstraction or interface justified — used in at least three places, or crossing a feature
   boundary? (coding-guidelines)
-- **D6.** Is it registered through the feature's own `DependenciesRegistrar`? (coding-guidelines)
+- **D6.** Is it registered through the feature's own registration method? (coding-guidelines)
 - **D7.** Is the type `internal`? `public` members on an `internal` type are fine.
   (coding-guidelines · AV1501)
 - **D8.** Does it live in the folder of the feature that uses it? A shared location needs a second feature
