@@ -1,6 +1,6 @@
 ---
 name: create-commits-and-pr
-description: "Create well-structured commits and a PR description for a branch"
+description: "Create well-structured commits and a PR description. Use whenever you commit or open a pull request, even for a one-line change, because it holds the rules every commit and PR must follow."
 ---
 
 Restructure the branch history into clean, focused commits and write an accurate PR description.
@@ -57,3 +57,5 @@ Run `git remote -v` before the first push. If the repository has an `upstream` r
 - Push branches only to `origin`. Never push to `upstream` or any other remote, even to create a base branch for a stacked PR.
 - Open the PR from the fork into the upstream repository (`--head <user>:<branch>`).
 - A stacked PR cannot use a fork branch as its base. Keep the second PR on the upstream default branch, say in its description which PR it builds on, and ask the user before using any other approach.
+- Always open the PR as a draft (`gh pr create --draft`, `az repos pr create --draft true`). The user marks it ready for review. Only open it ready for review if the user asks for that.
+- To update a PR branch with its base, rebase onto the latest upstream base and push with `--force-with-lease`. Never merge the base into the branch.

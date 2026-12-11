@@ -38,7 +38,9 @@ commit needs a fixup commit plus a rebase that squashes it into place.
 The target commit gets a new SHA, and so does everything after it. If that branch was already
 pushed, a plain `git push` will be rejected. Push to `origin` (the fork) only:
 ```
-git push origin <branch> --force-with-lease
+git push origin <branch> --force-with-lease=<branch>:<old-sha>
 ```
+`<old-sha>` is the commit the branch on `origin` pointed to before the rebase. A bare `--force-with-lease`
+gives no protection after a background fetch.
 Rewriting shared history affects anyone else who has the old commits checked out, so confirm with
 the user before force-pushing a branch others might be working from.
