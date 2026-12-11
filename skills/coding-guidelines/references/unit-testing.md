@@ -8,6 +8,8 @@
 - An assertion the scenario does not depend on is noise, even when it repeats what the test name says. Ask whether the test would prove less without it. If not, remove it. For example, an assertion that no request was sent to an unrelated endpoint, in a test whose point is the mail that was sent, where an unexpected call would already have failed the test.
 - Construct dates with the FluentAssertions extensions: `1.September(2026)` gives you a `DateTime` directly. Never use `DateTime.Parse` in a test.
 - Never derive a value from one hardcoded input and then apply it to a different, dynamically obtained one. Taking a time-zone offset from a fixed `"2026-09-01"` and applying it to a date the API returned at run time is wrong the moment the two fall in different DST periods, and it fails intermittently rather than honestly.
+- Never test a mapper directly: no specs for a mapping profile, a mapping extension method or a `To...()` helper. Cover the mapping through the specs of the code that uses it, so the spec proves what the caller actually receives.
+- Don't write specs for types without behavior, such as a DTO, an enum or a record that only holds data. Such a spec only repeats the declaration. Cover the type through the code that serializes or reads it.
 - Test classes do not need to be `internal`. The `internal` by default convention applies to production code only.
 - AV1520 (`var` only when the type is evident, never for built-in types) does not apply to test code. `var` is fine in a test, including for a `bool` or an `int`, and is not worth a review comment.
 - Prefer not to use constructors in test classes. Keep tests as independent as possible — set up test-specific state inline in each test method rather than sharing state via constructor initialization.
@@ -26,6 +28,7 @@ See `test-naming.md` — it covers naming in full, with worked examples.
 ## API contract tests
 - Tests that verify an HTTP endpoint's JSON contract must not deserialize the response using the same production response type the endpoint serializes from (e.g. `Deserialize<OrdersResponse>()`). Doing so means a property rename or removal in the DTO silently keeps the test green — it no longer proves anything about the actual wire shape. Deserialize against an independent anonymous/template type instead.
 - This rule is about the **assertion** side only. What must stay independent is whatever you compare the response against. Building the production *request* type as input is fine.
+- On the **request** side, call an HTTP endpoint in a spec with a JSON body, not by passing the deserialized request object (the `[FromBody]` parameter) to the method. Passing the object skips the model binding and the casing of the wire contract, so a renamed or wrongly cased property stays green. Building the production request type with a Test Data Builder is fine, as long as the spec serializes it into the body.
 
 ## Test object creation
 - For creating test objects, prefer the Test Data Builder pattern over small private helper methods in the test class.
