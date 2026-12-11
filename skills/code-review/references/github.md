@@ -28,31 +28,33 @@ Always do this before you post anything.
 
 There is no REST endpoint for this. `POST .../reviews/{id}/comments` returns 404. Use GraphQL. Make one call per comment, with the `node_id` of the review:
 
-```
-gh api graphql -f query='mutation($r:ID!,$p:String!,$b:String!,$l:Int!){addPullRequestReviewThread(input:{pullRequestReviewId:$r,path:$p,body:$b,line:$l,side:RIGHT}){thread{id}}}' -f r=<node_id> -f p=<path> -f b=<body> -F l=<line>
+```json
+{
+  "query": "mutation($r:ID!,$p:String!,$b:String!,$l:Int!){addPullRequestReviewThread(input:{pullRequestReviewId:$r,path:$p,body:$b,line:$l,side:RIGHT}){thread{id}}}",
+  "variables": { "r": "<node_id>", "p": "<path>", "b": "<body>", "l": <line> }
+}
 ```
 
-Keep the comments in a UTF-8 JSON file. Loop over it with `jq` from bash. This keeps the emoji correct.
+Write one such UTF-8 file per comment and post it with `gh api graphql --input <file>` (see "Write bodies to a file").
 
 ## No pending review
 
-Put all comments in one new review. Submit it yourself.
+Put all comments in one new pending review. Do not submit it.
 
 - `POST /repos/{owner}/{repo}/pulls/{pr}/reviews`
 - Use a `comments` array. Each entry has its own `path`, `line`, `side` and `body`.
-- Set `event: "COMMENT"`.
+- Leave out `event`. The review then stays pending, so the user can check the comments on GitHub before anyone else sees them. The user submits it.
 - Do not post separate review comments one by one. One call gives one grouped review, with one comment for each code element.
 
 ## Lines outside the diff
 
-GitHub cannot attach an inline comment to a line that is not part of the PR diff. The API either rejects it or creates a comment with no visible place. For a finding about a file or line that the PR did not touch (for example a 🏕️ note), do not use a line comment. Post a general PR conversation comment. Name the file and line in the text.
+GitHub cannot attach an inline comment to a line that is not part of the PR diff. The API either rejects it or creates a comment with no visible place. For a finding about a file or line that the PR did not touch (for example a 🏕️ note), do not use a line comment. Put it in the `body` of the review, so everything stays in one review. Name the file and line in the text.
 
-## PowerShell
+## Write bodies to a file
 
-When you post comment bodies with `gh` from PowerShell, use single-quoted strings. In double-quoted strings, PowerShell treats the backtick as an escape character. This damages code spans and em-dashes in the posted comment.
+Always write the request to a UTF-8 JSON file and pass it with `gh api ... --input <file>`. Never pass comment bodies as inline arguments. PowerShell mangles quotes and backticks in inline arguments, which damages code spans, em-dashes and emoji in the posted comment.
 
 ## Check the result
 
-Read the posted comment back before you tell the user that posting is done:
-`gh api repos/{owner}/{repo}/issues/comments/{id} --jq .body`
-Use the matching review-comment endpoint for review comments.
+Read the posted comments back before you tell the user that posting is done. They are review comments, so use the review-comment endpoint:
+`gh api repos/{owner}/{repo}/pulls/comments/{id} --jq .body`
