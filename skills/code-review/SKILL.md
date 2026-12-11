@@ -32,7 +32,7 @@ Loading a rule is not the same as applying it. Rules that were in context the wh
 3. If yes, ask for the pull request URL or number and any focus areas.
 4. If the URL or number is invalid or not accessible, tell the author. Ask for a valid one.
 5. If there is no pull request, review the current branch. Compare it with the target branch of its pull request. If there is none, compare it with the default branch of the repository.
-6. For a pull request, check out the changes locally.
+6. For a pull request, switch to its source branch before you read any code: `git fetch origin <branch>`, then `git switch <branch>`. Fetching the branch or reading it with `git show` is not enough. Check that `git log -1` matches the PR's last source commit. Do this every time, also when the diff is small, and stay on that branch after the review.
 7. If the checkout would overwrite local changes, ask the author for a patch file. Or ask them to push their changes to a new branch.
 
 If an earlier review of this PR exists, review the commits added after it again. An earlier review does not cover later commits.
@@ -52,11 +52,11 @@ Run the review in a subagent instead. Run this same skill, by the name it is ins
 
 ## 4. Collect context
 
-1. **Existing comments.** Read all existing threads on the PR. This includes comments from the PR author. Use them to avoid duplicates. The platform file says how to read them.
-2. **Project settings.** Read `.editorconfig`, `*.DotSettings` and the analyzer settings. Note the rules for line length, wrapping, initializer layout, naming and member order. Use them in the checks below.
-3. **Formatter or inspection tool.** Look for one. Do not assume there is none. Search the build and pipeline files for it: `*.yml`, `Directory.Build.*`, `*.csproj`, `.config/dotnet-tools.json`, `agents.md` and readme files. Look for `dotnet format`, `jb inspectcode`, `InspectCode`, `--verify-no-changes`, or analyzers with severity `error`. If you find one, run it on the changed projects. Keep the output. If you find none, note where you looked.
-4. **Closest sibling.** For each new type, find its closest sibling in the same folder or feature. Examples: a new controller and the existing controllers, or a new spec class and the other specs. Compare visibility, attributes, documentation, helper structure and how the type is registered. A difference with no reason is a finding.
-5. **Platform.** The platform file is `references/azdo.md` for Azure DevOps (`dev.azure.com` or `visualstudio.com`). It is `references/github.md` for GitHub. Read the one that matches the remote.
+1. **Platform.** The platform file is `references/azdo.md` for Azure DevOps (`dev.azure.com` or `visualstudio.com`). It is `references/github.md` for GitHub. Read the one that matches the remote.
+2. **Existing comments.** Read all existing threads on the PR. This includes comments from the PR author. Use them to avoid duplicates. The platform file says how to read them.
+3. **Project settings.** Read `.editorconfig`, `*.DotSettings` and the analyzer settings. Note the rules for line length, wrapping, initializer layout, naming and member order. Use them in the checks below.
+4. **Formatter or inspection tool.** Look for one. Do not assume there is none. Search the build and pipeline files for it: `*.yml`, `Directory.Build.*`, `*.csproj`, `.config/dotnet-tools.json`, `agents.md` and readme files. Look for `dotnet format`, `jb inspectcode`, `InspectCode`, `--verify-no-changes`, or analyzers with severity `error`. If you find one, run it on the changed projects. Keep the output. If you find none, note where you looked.
+5. **Closest sibling.** For each new type, find its closest sibling in the same folder or feature. Examples: a new controller and the existing controllers, or a new spec class and the other specs. Compare visibility, attributes, documentation, helper structure and how the type is registered. A difference with no reason is a finding.
 
 ## 5. Read the code
 
@@ -86,18 +86,22 @@ Treat the code as written by someone else. This applies even if you wrote part o
 
 1. List every changed file. Classify each one: HTTP function, DTO, spec file, service agent, project file (block `F`), config, and so on.
 2. Every changed method also gets block `E`, whatever file it is in. A handler or a private helper matches no file type. A method that no block covers is not reviewed.
-3. For each file, walk the matching block in `coding-guidelines/references/checklists.md`. If you loaded a team skill in step 1 that has its own `references/checklists.md`, walk its matching block right after the general one.
-4. **Report a verdict for every ID in the block, in order.** Use one line per file:
-
-   `<file> (<block>, N items): A1 ok · A2 ok · A3 VIOLATION route is PascalCase · A4 ok · …`
-
-   Every ID must appear. A gap in the sequence shows that you skipped one. Never write "the rest are fine". Never summarize a block as "looks fine".
-5. **Read the full reference files that apply.** List the contents of these folders first. A file added later must be read too.
+3. **Read the full reference files that apply.** Do this before you walk the checklists, so the verdicts cite rules you have read. List the contents of these folders first. A file added later must be read too.
    - `coding-guidelines/references/`
    - `csharp-guidelines/references/`
    - the `references/` folder of any team skill you loaded in step 1
 
-   Read, in full, every file whose topic matches the changed code. Examples: `unit-testing.md` when specs changed, `azure-functions.md` when functions changed, `build-pipelines.md` when pipeline files changed. For C# code, read the files about naming, documentation and layout too. Do not skip a file because the change seems unrelated to it. Do not rely on the rules you remember from a `SKILL.md`.
+   Read every file in these folders in full. Do not skip a file because the change seems unrelated to it. Do not rely on the rules you remember from a `SKILL.md`.
+4. For each file, walk the matching block in `coding-guidelines/references/checklists.md`. If you loaded a team skill in step 1 that has its own `references/checklists.md`, walk its matching block right after the general one.
+5. **Report a verdict for every ID in the block, in order.** Use one line per file:
+
+   `<file> (<block>, N items): A1 ok · A2 ok · A3 VIOLATION route is PascalCase · A4 ok · …`
+
+   Every ID must appear. A gap in the sequence shows that you skipped one. Never write "the rest are fine". Never summarize a block as "looks fine".
+
+   **An `ok` needs a reason taken from the rule itself.** "Same as the sibling", "matches line 47", "pre-existing pattern" and "known idiom" never make an item `ok`. If that is the only reason you have, the verdict is `VIOLATION`, and the sibling is the precedent you name in the comment. This mistake once hid five findings that a human reviewer then posted: a wrong exception type copied from the line above, undocumented properties next to undocumented siblings, positional DTOs, `var`, and an unreadable mapping file called "a known idiom".
+
+   **Ask first whether each new file should exist.** Before you walk a block for a new spec, DTO or helper, answer that question. Do not polish the comments of a spec that should be deleted.
 6. **HTTP endpoints.** Check the status codes. Examples: `202 Accepted` when the work finishes in the background, and `201 Created` with a `Location` header. Check the error responses and the validation. State which API level applies (private, internal or public). Say whether the endpoint belongs in OpenAPI or must stay private on purpose.
 7. **Where to write the verdict lines.** The lines can be very long. Write them to a scratch file, for example `review-selfcheck.md` in the temp folder. Do not paste them into the reply. The author sees the proof list from step 1, the reconciliation (step 7) and the drop table.
 8. **Run `ponytail-review` over the diff.** Apply the skill, not only load it. Walk its ladder for the design as well as for the code: does this need to exist, does the platform or stdlib already do it? List its findings (one line each, with `net: -N lines possible`). Each finding goes through the step 9 gate, then appears in the numbered summary or in the drop table. Write "ponytail-review: nothing to cut" if that is the result.
