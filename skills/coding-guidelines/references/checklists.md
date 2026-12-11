@@ -1,7 +1,7 @@
 # Review checklists
 
 Keyed to what is visible in a diff. For each changed file, classify it and walk the matching block.
-A changed method that fits none of the file archetypes still gets block `E`.
+Every changed method also gets block `E`, whatever file it is in.
 
 Every item carries a **stable ID**. Report a verdict for every ID in the block, in order, so a
 skipped item shows up as a gap in the sequence rather than as silence. IDs are not rules, they are
@@ -34,8 +34,8 @@ blocks as well.
 
 ## A new or changed request or response DTO
 
-- **B1.** Are the type **and its members** `internal` unless they genuinely have to cross the assembly
-  boundary? A `public` member on an `internal` type is a violation too. (coding-guidelines · AV1501)
+- **B1.** Is the type `internal` unless it genuinely has to cross the assembly boundary? `public` members on
+  an `internal` type are fine. (coding-guidelines · AV1501)
 - **B2.** Does every member carry documentation that says something the caller could **not** read off the
   declaration? A `<summary>` that only restates the member name — "Normalizes a house number and its
   addition" — is a *missing* description, not a present one. Positional record parameters count: each
@@ -77,6 +77,11 @@ blocks as well.
   `TheoryData`/`[InlineData]` rows and multi-argument helper calls, where a run of bare positional
   strings tells the reader nothing about which value is input and which is expectation?
   (AV1608 · AV1615 · unit-testing: Test object creation)
+- **C11.** Should this spec exist at all? A spec that tests a mapper directly, or a type without behavior
+  such as a DTO or an enum, is a violation: the coverage belongs in the specs of the code that uses it.
+  (unit-testing)
+- **C12.** Does a spec of an HTTP endpoint send the request as a JSON body, rather than passing the
+  deserialized request object to the method? (unit-testing: API contract tests)
 
 ## A new or changed type that calls an external system
 
@@ -89,25 +94,29 @@ blocks as well.
 - **D5.** Is a new abstraction or interface justified — used in at least three places, or crossing a feature
   boundary? (coding-guidelines)
 - **D6.** Is it registered through the feature's own `DependenciesRegistrar`? (coding-guidelines)
-- **D7.** Are the type **and its members** `internal`? A `public` method on an `internal` type is a
-  violation too. (coding-guidelines · AV1501)
+- **D7.** Is the type `internal`? `public` members on an `internal` type are fine.
+  (coding-guidelines · AV1501)
 - **D8.** Does it live in the folder of the feature that uses it? A shared location needs a second feature
   that uses it today. (coding-guidelines)
+- **D9.** Is every fixed route written inline, with only the base URL coming from configuration?
+  (coding-guidelines)
 
 ## Any changed method, whatever file it lives in
 
-Walk this block for every changed method the four archetypes above do not claim — a handler, a
-normalizer, a private helper. A method no block covers is exactly where defects go unreviewed.
+Walk this block for every changed method, on top of the block for its file. This includes methods
+that no other block claims, such as a handler, a normalizer or a private helper. A method no block
+covers is exactly where defects go unreviewed.
 
 - **E1.** Within 15 statements and at a single level of abstraction? (AV1500 · coding-guidelines)
 - **E2.** Can the next reader follow every branch without reconstructing the author's intent? A multi-branch
   chain that would need per-path explanation to be understood is a comprehensibility defect, not a
   refactoring nice-to-have. (AV1547 · AV2306 · AV2308)
 - **E3.** Is any hand-rolled plumbing here already available as a helper — response building,
-  response-status checking, serialization? (coding-guidelines)
+  response-status checking, serialization? (coding-guidelines: reuse existing helpers)
 - **E4.** Is `var` used only where the right-hand-side type is obvious from it? (coding-guidelines: var usage)
-- **E5.** Is a new method `internal` or `private` rather than `public`, unless it genuinely has to cross the
-  assembly boundary? (coding-guidelines · AV1501)
+- **E5.** Is a new method that only its own type uses `private`? On an `internal` type, `public` and `internal`
+  are equivalent, so don't flag `public` there. (coding-guidelines · AV1501)
+- **E6.** Is no `const` or field introduced for a value used only once? (coding-guidelines)
 
 ## A changed `*.csproj` or `Directory.Packages.props`
 

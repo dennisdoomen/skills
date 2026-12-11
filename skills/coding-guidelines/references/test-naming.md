@@ -12,6 +12,7 @@ in front of you. It has to say what is true of the system.
 - Write a real English sentence, articles included. `A_lesson_id_is_required`, not `Lesson_id_required`.
 - Never include the name of the method under test, or any other code element.
 - Never name a type. Describe the functional rule the type participates in.
+- Never reference the trigger or transport (`Http_trigger_`, `Sb_trigger_`, `ServiceBus_`). How the code is invoked is an implementation detail.
 - Avoid `Can_` for behaviour that is not optional. `Can_throw_for_a_missing_school_id` reads as though
   it sometimes throws and sometimes doesn't; it always throws, so say
   `A_school_id_is_required`.
