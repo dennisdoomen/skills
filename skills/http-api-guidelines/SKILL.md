@@ -80,7 +80,7 @@ APIs are classified into three levels. All APIs **must** be considered private u
 ## Documentation
 
 - **Must** use the **OpenAPI** standard to document APIs.
-- **Must** make the API level (private / internal / public) explicit (e.g., via a Tag in Azure Functions).
+- **Must** make the API level (private / internal / public) explicit (e.g., via a tag in the OpenAPI document).
 - Consider keeping an overview of the relevant APIs in one central place, such as a wiki or a developer portal.
 - The API documentation UI **must** be hosted at **`/api-docs`** (for all levels).
 - OpenAPI specification files **must** be hosted at level-specific routes:
@@ -123,7 +123,7 @@ https://[domain]:[port]/[resource-name][/resource-id][/fields-group-name]
 ### Rules
 - Use **plural nouns** for resources (e.g., `/api/connections/1` not `/api/connection/1`).
 - Use **nouns**, not verbs, to describe resources — the HTTP verb conveys the operation.
-- **Never** nest relationships deeper than **three levels** (e.g., stop at `clients/1/contracts/2/eans/…`). Exceptions are allowed for reporting APIs (e.g., OData), but watch performance.
+- **Never** nest relationships deeper than **three levels** (e.g., stop at `customers/1/orders/2/lines/…`). Exceptions are allowed for reporting APIs (e.g., OData), but watch performance.
 - Treat `/people` and `/people/` identically — both must return the same result.
 - URLs **must** be human-readable and discoverable.
 - Use **stable identifiers** (GUIDs, numeric IDs) that do not change over time, but no technical identifiers such as database primary keys
