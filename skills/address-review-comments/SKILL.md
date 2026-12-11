@@ -12,7 +12,7 @@ description: >
 ## 1 — Read the open threads
 
 - GitHub: `GH_HOST=<host> gh api graphql` with `reviewThreads` on the PR. Take the thread `id`, `isResolved` and first comment. Also read the PR reviews and the REST comments (`pulls/{n}/comments`) for context.
-- Azure DevOps: authenticate with a personal access token (PAT) with Basic auth, for example the one Git Credential Manager stored (`git credential fill`). Never use an admin identity, such as the Azure CLI login, because every call is then recorded under that account. Then list the PR threads through the REST API.
+- Azure DevOps: authenticate with a personal access token (PAT) with Basic auth. Read the PAT straight from where it is stored, such as the operating system's credential store. Do not use `git credential fill`: Git Credential Manager may hand out a Microsoft sign-in token instead, which gets a 401 on work items. Never use an admin identity, such as the Azure CLI login, because every call is then recorded under that account. Then list the PR threads through the REST API.
 
 Skip resolved threads. If a comment is a question, an opinion or ambiguous, ask the user before changing code.
 

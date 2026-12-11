@@ -2,7 +2,7 @@
 
 Read this file when the PR is on Azure DevOps.
 
-Authenticate with a personal access token (PAT) with Basic auth, for example the one Git Credential Manager stored (`git credential fill`). Never use an admin identity, such as the Azure CLI login, because every call is then recorded under that account. Build `$headers` from it.
+Authenticate with a personal access token (PAT) with Basic auth. Read the PAT straight from where it is stored, such as the operating system's credential store. Do not use `git credential fill`: Git Credential Manager may hand out a Microsoft sign-in token instead, which gets a 401 on work items. Never use an admin identity, such as the Azure CLI login, because every call is then recorded under that account. Build `$headers` from it.
 
 ## Read existing threads
 
