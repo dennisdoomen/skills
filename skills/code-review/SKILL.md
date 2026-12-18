@@ -70,7 +70,7 @@ Treat the code as written by someone else. This applies even if you wrote part o
    - arithmetic that is longer than it should be
    - a method whose name promises more than the body does
 
-   Do not use IDs or rules here. Only write your first reaction. A checklist can only find what someone gave an ID. This step finds the rest. Keep this list. Add it to your findings in step 8.
+   Do not use IDs or rules here. Only write your first reaction. A checklist can only find what someone gave an ID. This step finds the rest. Write this list to the scratch file from step 6.7 before you start the checklist. Write "nothing odd" if it is empty. Every item must end up as a finding or in the drop table (step 7).
 4. **Model the design before the checklist.** Write three lines, for the author and for yourself:
    - **Guarantee:** what the change promises (for example "one email per idempotency key").
    - **Side effects in order:** each write or external call, in the order they run.
@@ -108,12 +108,12 @@ Treat the code as written by someone else. This applies even if you wrote part o
 
 ## 7. Reconcile
 
-Every ID that you marked `VIOLATION` must appear in one of two places:
+Every ID that you marked `VIOLATION`, and every item on the first-read list from step 5.3, must appear in one of two places:
 
 - in the comments you plan to post, or
 - in the drop table under step 13.
 
-A violation in neither place was dropped without a record. This step exists to prevent that.
+A violation or first-read item in neither place was dropped without a record. This step exists to prevent that.
 
 ## 8. What to review
 
@@ -121,6 +121,7 @@ A violation in neither place was dropped without a record. This step exists to p
 - **Design gaps found in step 5.4.** A concurrency, retry or failure gap with a realistic trigger is a finding. State the trigger in the comment (for example "publish succeeds, then the database update fails"). Verify it when proof is cheap (step 10). Otherwise use 🤔 and name the assumption.
 - Names. Is the code clear without comments?
 - Whether each `<summary>` says more than the identifier already says. "Normalizes a house number and its addition" repeats the method name. The reader learns nothing. It must say what normalizing does: which inputs are rejected, and what comes out. A comment with no information counts as a missing comment.
+- **Whether each inline comment in a changed method matches the code below it.** Compare them one by one. It is a finding when the comment explains something that is not in the code, or says the opposite of how the condition is written. That a comment exists does not make the code clear. Example: a comment said which orders a customer can still cancel, above a condition that checks `IsShipped != true`. The review marked it `ok`, and a human reviewer then posted it.
 - Chances to use current C# and .NET features.
 - Changed test and spec files. Use the same care as for production code. They are never out of scope.
 - Equality and comparison methods. Check all null cases: both null, one null and one not null, and neither null.
