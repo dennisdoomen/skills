@@ -121,4 +121,7 @@ covers is exactly where defects go unreviewed.
 ## A changed `*.csproj` or `Directory.Packages.props`
 
 - **F1.** Does it add a package reference or package version? Every new package is a 🔧: it needs approval
-  before merge, even when the package itself is fine. (coding-guidelines: new packages)
+  before merge, even when the package itself is fine. Don't flag a reference that only pins a package the
+  project already gets transitively (check the restore graph or the PR's reason, such as a vulnerability or license
+  fix), or a package that is already widely used: other projects in the same repository or the other repositories of
+  the team already reference it. (coding-guidelines: new packages)
