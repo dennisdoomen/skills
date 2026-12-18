@@ -14,6 +14,8 @@ Do not change anything yourself, and do not reply to or resolve threads. Only re
 - GitHub: `gh api graphql` with `reviewThreads` on the PR, plus the REST comments (`pulls/{n}/comments`) and reviews. On GitHub Enterprise, set `GH_HOST=<host>` for every `gh` call.
 - Azure DevOps: list the PR threads through the REST API. Authenticate with a personal access token (PAT) and Basic auth, never with an admin identity such as the Azure CLI login.
 
+Only check the threads that the user started: their own comments, and the comments an agent posted under their name. Decide by the author of the first comment in a thread. Leave out threads from other reviewers and system or pipeline threads, such as coverage reports.
+
 ## Report
 
 Number every thread in the report with one running list (1, 2, 3, …) across all groups, so the user can refer to a thread by its number ("explain 2"). Do not restart the numbering per group. Put the threads that still need work first, then the done ones. Keep the same numbers in follow-up answers in the same session.
